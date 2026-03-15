@@ -1,0 +1,46 @@
+FASTQ = "data/barcode77.fastq"
+RESULTS_DIR = "results"
+
+rule all:
+    input:
+        directory(f"{RESULTS_DIR}/nanoplot"),
+        f"{RESULTS_DIR}/read_metrics.csv",
+        f"{RESULTS_DIR}/plots/gc_content_distribution.png",
+        f"{RESULTS_DIR}/plots/read_length_distribution.png",
+        f"{RESULTS_DIR}/plots/quality_score_distribution.png",
+        f"{RESULTS_DIR}/plots/summary_statistics.csv"
+
+rule nanoplot_qc:
+    input:
+        FASTQ
+    output:
+        directory(f"{RESULTS_DIR}/nanoplot")
+    shell:
+        """
+        mkdir -p {output}
+        NanoPlot --fastq {input} --outdir {output}
+        """
+
+rule calculate_metrics:
+    input:
+        FASTQ
+    output:
+        f"{RESULTS_DIR}/read_metrics.csv"
+    shell:
+        """
+        python scripts/calculate_metrics.py {input} {output}
+        """
+
+rule plot_metrics:
+    input:
+        f"{RESULTS_DIR}/read_metrics.csv"
+    output:
+        f"{RESULTS_DIR}/plots/gc_content_distribution.png",
+        f"{RESULTS_DIR}/plots/read_length_distribution.png",
+        f"{RESULTS_DIR}/plots/quality_score_distribution.png",
+        f"{RESULTS_DIR}/plots/summary_statistics.csv"
+    shell:
+        """
+        mkdir -p {RESULTS_DIR}/plots
+        python scripts/plot_metrics.py {input} {RESULTS_DIR}/plots
+        """
